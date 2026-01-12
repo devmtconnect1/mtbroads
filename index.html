@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTBroads - Ferramenta Auxiliar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="shortcut icon" href="https://icons.iconarchive.com/icons/hopstarter/sleek-xp-basic/256/Copy-icon.png"
+        type="image/x-icon">
+
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        :root {
+            --primary-blue: #0d47a1;
+            --light-blue: #e3f2fd;
+            --sidebar-bg: #263238;
+            --sidebar-hover: #37474f;
+            --text-grey: #455a64;
+            --bg-grey: #f5f7fa;
+            --orange-alert: #ff9800;
+            --red-alert: #f44336;
+            --green-success: #4caf50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-grey);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 250px;
+            right: 0;
+            height: 50px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 16px;
+            color: var(--text-grey);
+            font-weight: 600;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 250px;
+            background: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            border-bottom: 1px solid #37474f;
+            text-align: center;
+        }
+
+        .brand span {
+            color: #4fc3f7;
+        }
+
+        nav ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        nav li {
+            cursor: pointer;
+            padding: 15px 20px;
+            transition: 0.3s;
+            color: #b0bec5;
+            border-left: 4px solid transparent;
+        }
+
+        nav li:hover,
+        nav li.active {
+            background: var(--sidebar-hover);
+            color: white;
+            border-left-color: #4fc3f7;
+        }
+
+        nav li i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            flex-grow: 1;
+            margin-top: 50px;
+            padding: 20px;
+            overflow-y: auto;
+            height: calc(100vh - 50px);
+        }
+
+        /* CARDS & CONTAINERS */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .card-header h3 {
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+
+        /* FORM ELEMENTS */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #083275;
+        }
+
+        .btn-danger {
+            background: var(--red-alert);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .btn-success {
+            background: var(--green-success);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--text-grey);
+            color: var(--text-grey);
+        }
+
+        .btn-outline.active-filter {
+            background: var(--text-grey);
+            color: white;
+        }
+
+        /* FILTERS BAR */
+        .filters-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .search-container input {
+            padding-left: 35px;
+        }
+
+        .filter-btn-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover {
+            opacity: 0.8;
+        }
+
+        .filter-btn.btn-all.active {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .filter-btn.btn-orange {
+            background: #fff3e0;
+            color: #ef6c00;
+            border-color: #ffe0b2;
+        }
+
+        .filter-btn.btn-orange.active {
+            background: #ff9800;
+            color: white;
+            border-color: #f57c00;
+            box-shadow: 0 0 5px rgba(255, 152, 0, 0.5);
+        }
+
+        .filter-btn.btn-red {
+            background: #ffebee;
+            color: #c62828;
+            border-color: #ffcdd2;
+        }
+
+        .filter-btn.btn-red.active {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+            box-shadow: 0 0 5px rgba(244, 67, 54, 0.5);
+        }
+
+        /* TABLE DASHBOARD */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--light-blue);
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .bg-red {
+            background: #ffebee;
+            color: var(--red-alert);
+        }
+
+        .bg-orange {
+            background: #fff3e0;
+            color: var(--orange-alert);
+        }
+
+        .bg-green {
+            background: #e8f5e9;
+            color: var(--green-success);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-grey);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        /* VIEWS (SPA LOGIC) */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SPREADSHEET GRID STYLES (ATUALIZADO PARA TEXTAREA) */
+        .spreadsheet-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f1f3f4;
+            border-bottom: 1px solid #ddd;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .table-container {
+            max-height: 600px;
+            overflow: auto;
+            border: 1px solid #ddd;
+            border-top: none;
+            background: white;
+        }
+
+        .spreadsheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .spreadsheet-table th {
+            background: #f8f9fa;
+            color: #5f6368;
+            font-size: 12px;
+            text-transform: uppercase;
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        /* Ajuste para altura da célula */
+        .spreadsheet-table td {
+            border: 1px solid #e0e0e0;
+            padding: 0;
+            margin: 0;
+            height: 1px;
+            /* Hack para textarea preencher 100% */
+        }
+
+        /* Estilo do Textarea que parece célula */
+        .grid-input {
+            width: 100%;
+            height: 100%;
+            min-height: 50px;
+            /* Altura mínima maior para ver quebra de linha */
+            border: none;
+            outline: none;
+            padding: 8px;
+            font-size: 13px;
+            color: #333;
+            background: transparent;
+            transition: 0.1s;
+            resize: none;
+            /* Remove alça de resize manual */
+            font-family: inherit;
+            white-space: pre-wrap;
+            /* Permite quebra de linha */
+            display: block;
+        }
+
+        .grid-input:focus {
+            background: #e8f0fe;
+            border: 2px solid var(--primary-blue);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="brand"><i class="fa-solid fa-robot"></i> MT<span>Broads</span></div>
+        <nav>
+            <ul>
+                <li onclick="app.navigate('dashboard')" class="active" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Análises
+                </li>
+                <li onclick="app.navigate('cadastro')" id="nav-cadastro">
+                    <i class="fa-solid fa-pen-to-square"></i> Cadastro de Copys
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <header>
+        <h1>Ferramenta auxiliar do setor de broadcasts</h1>
+    </header>
+
+    <main>
+
+        <section id="view-dashboard" class="view-section active">
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-key"></i> Autenticação - Análises</h3>
+                    <button class="btn btn-primary" onclick="app.addDashboardAccount()">
+                        <i class="fa-solid fa-plus"></i> Adicionar Conta
+                    </button>
+                </div>
+                <div id="dashboard-accounts-list" class="form-grid"></div>
+                <p style="font-size: 12px; color: #888; margin-top: 10px;">* As contas ficam salvas no seu navegador.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-table-list"></i> Acompanhamento de Copys</h3>
+                    <div>
+                        <span id="last-update" style="font-size: 12px; color: #666; margin-right: 10px;"></span>
+                        <button class="btn btn-success" onclick="app.refreshDashboard()">
+                            <i class="fa-solid fa-rotate"></i> Atualizar Agora
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="search-container">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="dash-search" placeholder="Filtrar Chatbot ou Projeto..."
+                            onkeyup="app.applyFilters()">
+                    </div>
+
+                    <div class="filter-btn-group">
+                        <button class="filter-btn btn-all active"
+                            onclick="app.setFilterType('all', this)">Todos</button>
+                        <button class="filter-btn btn-orange" onclick="app.setFilterType('warning', this)"><i
+                                class="fa-solid fa-triangle-exclamation"></i> Menos de 17</button>
+                        <button class="filter-btn btn-red" onclick="app.setFilterType('critical', this)"><i
+                                class="fa-solid fa-circle-exclamation"></i> Menos de 9</button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Chatbot</th>
+                            <th>Projeto</th>
+                            <th>Copys Disp.</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-table-body">
+                        <tr>
+                            <td colspan="4" style="text-align:center">Adicione contas e clique em atualizar.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="view-cadastro" class="view-section">
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-lock"></i> Conexão do Projeto</h3>
+                </div>
+                <div class="form-grid">
+                    <input type="text" id="reg-domain" placeholder="Domínio (ex: chatbotmt01.com)">
+                    <input type="email" id="reg-user" placeholder="Email do Usuário">
+                    <input type="password" id="reg-pass" placeholder="Senha">
+                    <input type="text" id="reg-project" placeholder="Nome do Projeto (Ex: MXRIGP)">
+                </div>
+                <div style="text-align: right;">
+                    <button class="btn btn-primary" onclick="app.saveRegistrationAuth()">
+                        <i class="fa-solid fa-floppy-disk"></i> Salvar Dados
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-trash-can"></i> Ferramentas de Limpeza</h3>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" onclick="app.deleteActions('used_local')">
+                        <i class="fa-solid fa-recycle"></i> Deletar USADAS (Projeto Atual)
+                    </button>
+                    <button class="btn btn-outline" onclick="app.deleteActions('all_local')">
+                        <i class="fa-solid fa-trash"></i> Deletar TODAS (Projeto Atual)
+                    </button>
+                    <div style="border-left: 1px solid #ccc; margin: 0 10px;"></div>
+                    <button class="btn btn-danger" onclick="app.deleteActions('used_global')">
+                        <i class="fa-solid fa-globe"></i> Deletar USADAS (GLOBAL)
+                    </button>
+                    <button class="btn btn-danger" onclick="app.deleteActions('all_global')">
+                        <i class="fa-solid fa-skull"></i> Deletar TUDO (GLOBAL)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-file-import"></i> Importar Copys</h3>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="app.switchTab('text')" id="tab-text">
+                        <i class="fa-solid fa-font"></i> Texto Simples
+                    </button>
+                    <button class="tab-btn" onclick="app.switchTab('image')" id="tab-image">
+                        <i class="fa-solid fa-image"></i> Com Imagem
+                    </button>
+                </div>
+
+                <div class="spreadsheet-wrapper">
+                    <div class="spreadsheet-toolbar">
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" style="font-size: 12px; padding: 5px 10px;"
+                                onclick="app.pasteFromClipboard()">
+                                <i class="fa-solid fa-paste"></i> Colar (Ctrl+V)
+                            </button>
+                            <button class="btn btn-outline" style="font-size: 12px; padding: 5px 10px;"
+                                onclick="app.clearGrid()">
+                                <i class="fa-solid fa-eraser"></i> Limpar Tabela
+                            </button>
+                        </div>
+                        <button class="btn btn-success" onclick="app.startBatchUpload()">
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Copys Preenchidas
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="spreadsheet-table" id="input-grid">
+                            <thead></thead>
+                            <tbody id="grid-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
